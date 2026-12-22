@@ -1,41 +1,32 @@
-"""Write one line: the excuse a cat gave for knocking it over.
+#!/usr/bin/env python3
+"""The Funniest One-Line Excuse Your Cat Gave for Knocking It Over.
 
-The saturated excuses blame gravity, defend a sunbeam, or file an audit.
-This cat is sincere instead: the fern had been leaning toward the window
-for months like it was rehearsing its exit, so the cat helped it commit
-to the decision — and refuses to be cast as the villain for respecting it.
+One unrepentant line from the cat: it wasn't destruction, it was
+collecting on years of 3 a.m. doors screamed open while the human
+pretended to sleep.
 """
 
 import os
 import sys
+from pathlib import Path
 
-LINE = (
-    "Your fern had been leaning toward the window since March like it was "
-    "rehearsing its exit, so I helped it commit — you're welcome, and do "
-    "not make me the villain for respecting its decision."
+ENTRY = (
+    "Consider that collected for every 3 a.m. door I screamed open "
+    "while you pretended to sleep."
 )
 
 
-def validate(line: str) -> str:
-    if not line.strip():
-        raise ValueError("entry must not be blank")
-    if line != line.strip():
-        raise ValueError("entry must not have leading or trailing whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be one line")
-    if len(line) > 280:
-        raise ValueError(f"entry is {len(line)} characters, over the 280 limit")
-    line.encode("utf-8")  # must be valid UTF-8 text
-    return line
-
-
 def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(validate(LINE))
-    print(path)
+    # Validate: single line, well under the 280-character limit,
+    # and under the 140-byte target.
+    assert "\n" not in ENTRY and "\r" not in ENTRY
+    assert ENTRY.strip() == ENTRY and ENTRY
+    assert len(ENTRY) <= 280, len(ENTRY)
+    assert len(ENTRY.encode("utf-8")) <= 140, len(ENTRY.encode("utf-8"))
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
     return 0
 
 
